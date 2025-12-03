@@ -1,0 +1,203 @@
+-- 1
+CREATE DATABASE IF NOT EXISTS LibraryManagement;
+
+CREATE TABLE IF NOT EXISTS LibraryManagement.authors (
+    author_id INT AUTO_INCREMENT PRIMARY KEY,
+    author_name VARCHAR(255) NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS LibraryManagement.genres (
+    genre_id INT AUTO_INCREMENT PRIMARY KEY,
+    genre_name VARCHAR(255) NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS LibraryManagement.books (
+    book_id INT AUTO_INCREMENT PRIMARY KEY,
+    title VARCHAR(255) NOT NULL,
+    publication_year YEAR,
+    author_id INT NOT NULL,
+    genre_id INT NOT NULL,
+    CONSTRAINT fk_books_author
+        FOREIGN KEY (author_id) REFERENCES LibraryManagement.authors(author_id),
+    CONSTRAINT fk_books_genre
+        FOREIGN KEY (genre_id) REFERENCES LibraryManagement.genres(genre_id)
+);
+
+CREATE TABLE IF NOT EXISTS LibraryManagement.users (
+    user_id INT AUTO_INCREMENT PRIMARY KEY,
+    username VARCHAR(255) NOT NULL,
+    email VARCHAR(255) NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS LibraryManagement.borrowed_books (
+    borrow_id INT AUTO_INCREMENT PRIMARY KEY,
+    book_id INT NOT NULL,
+    user_id INT NOT NULL,
+    borrow_date DATE,
+    return_date DATE,
+    CONSTRAINT fk_borrowed_books_book
+        FOREIGN KEY (book_id) REFERENCES LibraryManagement.books(book_id),
+    CONSTRAINT fk_borrowed_books_user
+        FOREIGN KEY (user_id) REFERENCES LibraryManagement.users(user_id)
+);
+
+-- 2
+INSERT INTO LibraryManagement.authors (author_name)
+VALUES
+    ('Тарас Шевченко'),
+    ('Ліна Костенко');
+
+INSERT INTO LibraryManagement.genres (genre_name)
+VALUES
+    ('Поезія'),
+    ('Роман');
+
+INSERT INTO LibraryManagement.books (title, publication_year, author_id, genre_id)
+VALUES
+    ('Вибрані поезії', 2001, 1, 1),
+    ('Маруся Чурай', 1979, 2, 2);
+
+INSERT INTO LibraryManagement.users (username, email)
+VALUES
+    ('ivan_petrenko', 'ivan.petrenko@example.com'),
+    ('olena_kovalenko', 'olena.kovalenko@example.com');
+
+INSERT INTO LibraryManagement.borrowed_books (book_id, user_id, borrow_date, return_date)
+VALUES
+    (1, 1, '2025-11-01', '2025-11-15'),
+    (2, 2, '2025-11-05', NULL);
+
+-- 3
+SELECT
+    od.id AS order_detail_id,
+    o.id AS order_id,
+    o.date AS order_date,
+    c.id AS customer_id,
+    c.name AS customer_name,
+    e.employee_id,
+    e.last_name AS employee_last_name,
+    e.first_name AS employee_first_name,
+    s.id AS shipper_id,
+    s.name AS shipper_name,
+    p.id AS product_id,
+    p.name AS product_name,
+    cat.id AS category_id,
+    cat.name AS category_name,
+    sup.id AS supplier_id,
+    sup.name AS supplier_name,
+    od.quantity
+FROM order_details AS od
+INNER JOIN orders AS o
+    ON od.order_id = o.id
+INNER JOIN customers AS c
+    ON o.customer_id = c.id
+INNER JOIN employees AS e
+    ON o.employee_id = e.employee_id
+INNER JOIN shippers AS s
+    ON o.shipper_id = s.id
+INNER JOIN products AS p
+    ON od.product_id = p.id
+INNER JOIN categories AS cat
+    ON p.category_id = cat.id
+INNER JOIN suppliers AS sup
+    ON p.supplier_id = sup.id;
+
+-- 4
+SELECT
+    COUNT(*) AS total_rows_inner_join
+FROM order_details AS od
+INNER JOIN orders AS o
+    ON od.order_id = o.id
+INNER JOIN customers AS c
+    ON o.customer_id = c.id
+INNER JOIN employees AS e
+    ON o.employee_id = e.employee_id
+INNER JOIN shippers AS s
+    ON o.shipper_id = s.id
+INNER JOIN products AS p
+    ON od.product_id = p.id
+INNER JOIN categories AS cat
+    ON p.category_id = cat.id
+INNER JOIN suppliers AS sup
+    ON p.supplier_id = sup.id;
+
+-- 5
+SELECT
+    COUNT(*) AS total_rows_with_left_joins
+FROM order_details AS od
+LEFT JOIN orders AS o
+    ON od.order_id = o.id
+LEFT JOIN customers AS c
+    ON o.customer_id = c.id
+LEFT JOIN employees AS e
+    ON o.employee_id = e.employee_id
+LEFT JOIN shippers AS s
+    ON o.shipper_id = s.id
+LEFT JOIN products AS p
+    ON od.product_id = p.id
+LEFT JOIN categories AS cat
+    ON p.category_id = cat.id
+LEFT JOIN suppliers AS sup
+    ON p.supplier_id = sup.id;
+
+-- 6
+SELECT
+    od.id AS order_detail_id,
+    o.id AS order_id,
+    o.date AS order_date,
+    c.id AS customer_id,
+    c.name AS customer_name,
+    e.employee_id,
+    e.last_name AS employee_last_name,
+    e.first_name AS employee_first_name,
+    s.id AS shipper_id,
+    s.name AS shipper_name,
+    p.id AS product_id,
+    p.name AS product_name,
+    cat.id AS category_id,
+    cat.name AS category_name,
+    sup.id AS supplier_id,
+    sup.name AS supplier_name,
+    od.quantity
+FROM order_details AS od
+INNER JOIN orders AS o
+    ON od.order_id = o.id
+INNER JOIN customers AS c
+    ON o.customer_id = c.id
+INNER JOIN employees AS e
+    ON o.employee_id = e.employee_id
+INNER JOIN shippers AS s
+    ON o.shipper_id = s.id
+INNER JOIN products AS p
+    ON od.product_id = p.id
+INNER JOIN categories AS cat
+    ON p.category_id = cat.id
+INNER JOIN suppliers AS sup
+    ON p.supplier_id = sup.id
+WHERE e.employee_id > 3
+  AND e.employee_id <= 10;
+
+-- 7
+SELECT
+    cat.name AS category_name,
+    COUNT(*) AS rows_in_group,
+    AVG(od.quantity) AS avg_quantity
+FROM order_details AS od
+INNER JOIN orders AS o
+    ON od.order_id = o.id
+INNER JOIN customers AS c
+    ON o.customer_id = c.id
+INNER JOIN employees AS e
+    ON o.employee_id = e.employee_id
+INNER JOIN shippers AS s
+    ON o.shipper_id = s.id
+INNER JOIN products AS p
+    ON od.product_id = p.id
+INNER JOIN categories AS cat
+    ON p.category_id = cat.id
+INNER JOIN suppliers AS sup
+    ON p.supplier_id = sup.id
+GROUP BY cat.name
+HAVING AVG(od.quantity) > 21
+ORDER BY rows_in_group DESC
+LIMIT 4 OFFSET 1;
